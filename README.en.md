@@ -1,10 +1,10 @@
 # Depth Restoration and Denoising
 
-[简体中文](README.md)　·　**English**　　|　　[Year Index](NOTES.en.md#year-index)　·　[Reading Notes](NOTES.en.md)　·　[Comparative Analysis](NOTES.en.md#reading-guide)　·　[BibTeX](references.bib)
+[简体中文](README.md)　·　**English**　　|　　[Year Index](NOTES.en.md#year-index)　·　[Reading Notes](NOTES.en.md)　·　[Datasets](NOTES.en.md#datasets)　·　[BibTeX](references.bib)
 
 Depth restoration estimates scene geometry from noisy, biased or incomplete measurements. How these errors affect depth depends on the sensing principle. In single-frequency indirect time-of-flight imaging, a one-cycle phase unwrapping error shifts the estimated range by one full ambiguity interval. In rectified stereo, doubling the range quadruples the first-order depth error for a fixed disparity perturbation.
 
-This index focuses on **raw measurement restoration, depth map refinement and point cloud denoising** at leading computer vision and computational imaging venues. The reading notes compare how each method models degradation, which observations it requires and how its evaluation measures geometric accuracy.
+This index focuses on **raw measurement restoration, depth map refinement and point cloud denoising** at leading computer vision and computational imaging venues. The reading notes outline each method’s core idea and key equation, and group the datasets by task.
 
 ## Sensor Index
 
