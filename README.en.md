@@ -6,17 +6,15 @@ This repository collects research on **depth restoration and denoising** across 
 
 The scope spans raw sensor measurements, depth maps and 3D point clouds. Methods for the same task can have different input requirements. Some need raw measurements at multiple phase offsets, others work with a single depth map, and some use a color image for structural guidance.
 
-Papers are grouped by **sensor and acquisition method**, with the newest publications first in each group. Select a method name to read about its inputs and outputs, main idea, datasets and evaluation conditions. Entries link to the paper and, where available, verified code or data from the authors.
+Papers are grouped by **sensor and acquisition method**, with the newest publications first in each group. Select a method for a close reading of the paper, its assumptions and the evidence behind its results. Links to papers, code and datasets appear alongside each entry.
 
-[Browse by year](NOTES.en.md)　·　[Reading guide](NOTES.en.md#reading-guide)　·　[BibTeX](references.bib)
+**Sensor index**　·　[Year index](NOTES.en.md#year-index)　·　[Reading notes](NOTES.en.md)　·　[Comparative reading](NOTES.en.md#reading-guide)　·　[BibTeX](references.bib)
 
-## Indirect time of flight (iToF)
+## Indirect time of flight (iToF) · Under-display imaging
 
-### Under-display imaging
-
-| Year | Venue | Notes | Approach | Resources |
+| Year | Venue | Method | Approach | Resources |
 | --- | --- | --- | --- | --- |
-| 2026 | IJCV | [LFRD²](NOTES.en.md#2026) | Update memory recursively with an exponential kernel. | [Paper](https://doi.org/10.1007/s11263-026-03074-w) |
+| 2026 | IJCV | [LFRD²†](NOTES.en.md#2026) | Update memory recursively with an exponential kernel. | [Paper](https://doi.org/10.1007/s11263-026-03074-w) |
 | 2025 | ICCV | [LFRD²](NOTES.en.md#2025) | Weight past depth corrections with fractional reaction–diffusion. | [Paper](https://openaccess.thecvf.com/content/ICCV2025/papers/Qiao_Learnable_Fractional_Reaction-Diffusion_Dynamics_for_Under-Display_ToF_Imaging_and_Beyond_ICCV_2025_paper.pdf) · [Code](https://github.com/wudiqx106/LFRD2) |
 | 2023 | TPAMI | [UD-ToFnet](NOTES.en.md#2023) | Restore complex measurements, then refine depth at multiple scales. | [Paper](https://doi.org/10.1109/TPAMI.2022.3209905) · [Data](https://github.com/wudiqx106/UD-ToF-Dataset) |
 
