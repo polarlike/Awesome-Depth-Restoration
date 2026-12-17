@@ -2,7 +2,11 @@
 
 [简体中文](README.md)　·　**English**
 
-A reading list organized by sensor and acquisition method. The notes trace how depth errors arise and how restoration methods preserve object boundaries while removing noise.
+This repository collects research on **depth restoration and denoising** across sensors and acquisition methods. It focuses on papers from leading conferences and journals in computer vision, computational imaging and image processing. The collection is designed to help readers find related work, compare algorithms and follow developments over time.
+
+The scope spans raw sensor measurements, depth maps and 3D point clouds. Methods for the same task can have different input requirements. Some need raw measurements at multiple phase offsets, others work with a single depth map, and some use a color image for structural guidance.
+
+Papers are grouped by **sensor and acquisition method**, with the newest publications first in each group. Select a method name to read about its inputs and outputs, main idea, datasets and evaluation conditions. Entries link to the paper and, where available, verified code or data from the authors.
 
 [Browse by year](NOTES.en.md)　·　[Reading guide](NOTES.en.md#reading-guide)　·　[BibTeX](references.bib)
 
