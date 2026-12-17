@@ -30,9 +30,20 @@ m_t&=b\,\Delta u_t+r\,m_{t-1}\\
 
 The three latest corrections carry weights $b,\;br,\;br^2$, newest first. Since the ratio between successive weights is always $r$, older corrections can be combined and then discounted together. The power-law weights in the conference model lack this property. Switching to exponential memory changes the influence of earlier corrections as well as the computational cost.
 
-Consider an isolated correction followed by three zero increments. Its remaining contribution is $r^3$ times its original value. With α = 0.2, **47.2%** survives. With α = 0.8, only **0.00061%** survives. Both settings store one memory map, yet their effective memory spans differ sharply.
+#### Memory decay at a fixed fractional order
 
-At a fixed image resolution, accumulating the history over $T$ steps costs $O(T^2)$ with explicit summation and $O(T)$ with the recurrence. Spatial convolutions still run at every step, so the speedup of the full network requires a separate measurement.
+Both kernels weight past depth increments. To isolate the rate of decay, normalize the weight of a new increment to one. For a fixed pixel, a fixed order and unit time steps, the Caputo L1 discretization and the Caputo–Fabrizio (CF) recurrence give the following relative weights after $k$ steps.
+
+```math
+\begin{aligned}
+w_{\mathrm{Caputo}}(k)&=(k+1)^{1-\alpha}-k^{1-\alpha},\\
+w_{\mathrm{CF}}(k)&=\exp\!\left(-\frac{k\alpha}{1-\alpha}\right).
+\end{aligned}
+```
+
+At α = 0.5, the relative weights after three steps are **26.8%** and **5.0%**, respectively. The exponential kernel retains a fixed fraction at each step. The power-law kernel loses a progressively smaller fraction as the increment ages. Identical order maps therefore imply different weighting of past updates. The weights alone do not establish which model will yield lower depth error.
+
+At a fixed resolution, the cost of accumulating history over $T$ steps falls from $O(T^2)$ with explicit summation to $O(T)$ with the recurrence. End-to-end inference time also depends on feature extraction and spatial propagation.
 
 #### Better boundaries and larger errors on the most corrupted pixels
 
