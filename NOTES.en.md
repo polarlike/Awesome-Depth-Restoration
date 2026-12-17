@@ -4,35 +4,39 @@
 
 ## Year index
 
-| Year | Paper | My question |
+| Year | Paper | Focus |
 | --- | --- | --- |
-| [2026](#2026) | IJCV · LFRD²† | What gets forgotten when one state carries the entire history? |
-| [2025](#2025) | ICCV · LFRD² | What does fractional memory add to anisotropic diffusion? |
-| [2023](#2023) | TPAMI · UD-ToFnet | What information do I lose if I compute depth first? |
+| [2026](#2026) | IJCV · LFRD²† | Exponential memory and regional differences in error |
+| [2025](#2025) | ICCV · LFRD² | Spatial diffusion, the initial estimate and past increments |
+| [2023](#2023) | TPAMI · UD-ToFnet | Propagation of measurement error and transfer evaluation |
 
 ## 2026
 
-### LFRD²† · How much of the past should survive?
+### LFRD²† · How exponential memory changes depth refinement
 
-[IJCV paper](https://doi.org/10.1007/s11263-026-03074-w)　·　Section 4.3, Eqs. (19)–(20)　·　Tables 1–3, Fig. 8
+**One stored state can carry the influence of many earlier corrections.** This works because every old increment loses the same fraction of its weight at each step.
 
-Suppose the first few iterations have already moved a misplaced contour back to its true position. Does the next step need to revisit every correction? Reading the journal extension helped me separate two questions. **How much history must I store? How far back can a correction still matter?**
+#### From a weighted sum to a recurrence
 
-#### Why a single memory map is enough
-
-The conference version uses a Caputo derivative to weight past depth increments with a power law. The journal paper adds a Caputo–Fabrizio variant with exponential decay. Each pixel has its own fractional order, and the same order map is used across iterations for a given input. Writing the memory in Eq. (19) as mₜ makes the two contributions visible.
+Let $u_t$ denote the depth at iteration $t$ and $\Delta u_t=u_t-u_{t-1}$ its latest correction. The journal extension introduces a Caputo–Fabrizio derivative. Consider one pixel with a unit time step, zero initial memory and an order $0<\alpha<1$ shared across iterations. Expanding the recurrence gives
 
 ```math
-m_t=c_1(u_t-u_{t-1})+c_2m_{t-1},\qquad c_2=\exp\left(-\frac{\alpha}{1-\alpha}\right).
+\begin{aligned}
+r&=\exp\left(-\frac{\alpha}{1-\alpha}\right),\qquad b=\frac{1-r}{\alpha},\\
+m_t&=b\,\Delta u_t+r\,m_{t-1}\\
+&=b\sum_{j=0}^{t-1}r^j\Delta u_{t-j}.
+\end{aligned}
 ```
 
-For a unit time step, an order of 0.2 retains about **78%** of the previous memory. At 0.8 it retains just **1.8%**. These percentages apply to the old state. The new correction has its own coefficient. In Fig. 8 I see lower orders near some contours. I can see why the model might keep corrections there for longer, but the map alone cannot tell me whether it is preserving a good correction or an early mistake.
+The three latest corrections carry weights $b,\;br,\;br^2$, newest first. Since the ratio between successive weights is always $r$, older corrections can be combined and then discounted together. The power-law weights in the conference model lack this property. Switching to exponential memory changes the influence of earlier corrections as well as the computational cost.
 
-Table 1 also changes how I read the efficiency claim. Across T iterations, the cost of accumulating history falls from O(T²) to O(T). That comparison covers the history term alone. Changing the kernel also changes the influence of old corrections, so I would evaluate speed and accuracy separately.
+Consider an isolated correction followed by three zero increments. Its remaining contribution is $r^3$ times its original value. With α = 0.2, **47.2%** survives. With α = 0.8, only **0.00061%** survives. Both settings store one memory map, yet their effective memory spans differ sharply.
 
-#### What the average hides
+At a fixed image resolution, accumulating the history over $T$ steps costs $O(T^2)$ with explicit summation and $O(T)$ with the recurrence. Spatial convolutions still run at every step, so the speedup of the full network requires a separate measurement.
 
-I compared the RUD-ToF mean absolute errors in Tables 2 and 3. All values are in millimeters. The last column subtracts the original result from the recursive one.
+#### Better boundaries and larger errors on the most corrupted pixels
+
+RUD-ToF mean absolute error in millimeters. The change column subtracts the original model from the recursive variant.
 
 | Region | LFRD² | LFRD²† | Change |
 | --- | ---: | ---: | ---: |
@@ -42,36 +46,50 @@ I compared the RUD-ToF mean absolute errors in Tables 2 and 3. All values are in
 | Flat regions | 7.63 | 7.27 | −0.36 |
 | Largest input errors | 25.72 | 26.04 | **+0.32** |
 
-I nearly dismissed the 0.06 mm change. What caught my eye was that the errors at boundaries and in the most corrupted regions moved in opposite directions. The boundary mask comes from gradients of reference depth. The high-error mask selects the 20% of valid pixels with the largest input errors. They can overlap.
+The full-image error falls by 0.06 mm. At depth boundaries it falls by 0.59 mm, yet the change on fine structures is only 0.01 mm. **Lower error near a boundary can coexist with a loss of shape.** For a narrow object, both edges can move inward while nearby background pixels become more accurate.
 
-**I would like to see the intersection.** Preserving an edge that was already in the right place and moving a badly displaced one back are different accomplishments. The two regional averages leave that question open.
+The boundary mask uses gradients of reference depth. The high-error mask selects the 20% of valid pixels with the largest input errors. These masks can overlap. The two averages alone cannot establish whether the most damaged boundaries improved. A useful test would split a fixed set of boundary pixels by initial error and compare the change in edge displacement in each group.
 
 ## 2025
 
-### LFRD² · Which neighbors matter, and how far back should I look?
+### LFRD² · Spatial diffusion and memory across iterations
 
-[ICCV paper](https://openaccess.thecvf.com/content/ICCV2025/papers/Qiao_Learnable_Fractional_Reaction-Diffusion_Dynamics_for_Under-Display_ToF_Imaging_and_Beyond_ICCV_2025_paper.pdf)　·　[Code](https://github.com/wudiqx106/LFRD2)　·　[Preprint](https://arxiv.org/abs/2511.01704)　·　Section 3.2, Tables 5–6
+**Spatial diffusion controls how neighboring pixels interact. Fractional memory accounts for earlier corrections at the same pixel.** Time here counts refinement steps on one depth map, so even a single frame has a history.
 
-I wanted to understand exactly what fractional calculus changes in Perona–Malik (PM) diffusion. I kept looking at the coefficient that controls smoothing across an edge. Substituting Eq. (4) into Eq. (5) finally drew my attention to the time derivative on the left.
+#### From PM diffusion to fractional reaction–diffusion
 
-- **Across space**, PM diffusion controls how much neighboring pixels exchange. Here the network learns the diffusion coefficient. A reaction term draws the estimate toward its initial value, which makes me wonder what happens if that initial depth is biased.
-- **Across iterations**, the Caputo derivative weights the changes made at one location in previous steps. A single frame has a history because the model refines it repeatedly.
-
-#### Why a round trip does not cancel out
-
-I tried a small calculation. Pixel A moves from 1,000 to 990 and back to 1,000 mm. Pixel B stays at 1,000 mm. If their present neighborhoods, initial values and other coefficients match, can their next estimates still differ?
-
-At α = 0.5, the weights from Eq. (4) for the two previous increments in Eq. (6) are about 0.414 and 0.318, newest first. A lost 10 mm and then gained 10 mm. The later correction carries more weight.
+For under-display restoration, UD-ToFnet supplies an initial depth $u_0$. Let $F_n$ combine diffusion and reaction at step $n$. In the L1 discretization of the Caputo derivative with unit time steps, the newest increment has weight $a_0=1$. Isolating it gives
 
 ```math
-H_A \approx 0.414\times 10 + 0.318\times(-10)=0.96~\mathrm{mm},\qquad H_B=0.
+\begin{aligned}
+F_n&=\nabla\cdot(g_n\nabla u_n)+\lambda(u_0-u_n),\\
+\Delta u_{n+1}&=\Gamma(2-\alpha)F_n-\underbrace{\sum_{k=1}^{n}a_k\,\Delta u_{n+1-k}}_{H_n},\\
+a_k&=(k+1)^{1-\alpha}-k^{1-\alpha}.
+\end{aligned}
 ```
 
-Equation (6) **subtracts** this term. A would therefore end up about 0.96 mm below B at the next step. This example shows me what memory changes. Without a reference depth I still cannot say which estimate is more accurate.
+- **Diffusion** follows the Perona–Malik formulation. Lower learned conductance $g_n$ across an edge limits mixing between the two surfaces.
+- **Reaction** draws the estimate back toward the initial depth with strength $\lambda$. This can limit excessive smoothing. A displaced initial contour can also make the reaction term oppose a useful correction.
+- **History** combines signed increments from past steps. The update subtracts this sum from the scaled driving term. The order also changes the multiplier on $F_n$, affecting both the present response and the weights on earlier steps.
 
-#### How much of the 0.56 mm improvement is tied to fractional memory?
+As α approaches 1, every historical weight with $k\geq 1$ tends to zero and the multiplier on the current driving term tends to one. Spatial diffusion and the pull toward the initial depth both remain. This limit separates the role of the fractional order from that of spatial conductance.
 
-I went back to Table 5. These are the RUD-ToF results in millimeters.
+#### Why a round trip leaves a residual
+
+Pixel A moves from 1,000 to 990 and back to 1,000 mm. Pixel B stays at 1,000 mm. At α = 0.5, the two most recent increments at A are +10 and −10 mm, newest first. Substitution gives
+
+```math
+\begin{aligned}
+H_A&=10(\sqrt{2}-1)-10(\sqrt{3}-\sqrt{2})\\
+&\approx 0.964\,\mathrm{mm},\qquad H_B=0.
+\end{aligned}
+```
+
+With the same $F_n$, the next estimate at A lies **0.96 mm below** the one at B. The difference comes entirely from the order of the corrections. Suppose the current driving term is zero. If the true depth is 990 mm, the history term helps A. If it is 1,000 mm, that same term moves A away from an already correct value. Remembering a trajectory does not establish which step was accurate.
+
+#### Interpreting the ablation
+
+The three configurations below use RUD-ToF. Errors are in millimeters.
 
 | Configuration | MAE | RMSE |
 | --- | ---: | ---: |
@@ -79,29 +97,47 @@ I went back to Table 5. These are the RUD-ToF results in millimeters.
 | Integer-order refinement | 17.00 | 30.99 |
 | Full model | 16.73 | 30.94 |
 
-The first and last rows give **0.56 mm** for the whole refinement stage. For the fractional term, I find the **0.27 mm** gap between the last two rows more informative. The parameter count and computation also change, which limits how precisely I can attribute the difference.
+The full refinement reduces MAE by **0.56 mm**. Integer-order refinement accounts for a 0.29 mm reduction relative to the initial network. Switching to fractional refinement gives another **0.27 mm**. Parameter count and computation also change, limiting the attribution of this difference to memory alone.
 
-Table 6 surprised me. With amplitude and depth features already available, supplying the current depth map directly to the continuous convolution branch raised MAE from 16.73 to 16.91 mm. Does that extra input make the branch more likely to reuse an existing estimate? This ablation concerns one branch. The model as a whole still uses depth.
+The continuous convolution branch already receives amplitude and depth features. Feeding it the current depth map directly raised MAE from 16.73 to 16.91 mm. This comparison concerns **how propagation parameters are estimated**. Depth remains the state being refined, so the result does not show that the full model can dispense with it.
 
 ## 2023
 
-### UD-ToFnet · Why I check phase unwrapping first
+### UD-ToFnet · Phase perturbations and cycle errors
 
-[TPAMI paper](https://doi.org/10.1109/TPAMI.2022.3209905)　·　[Data and loading scripts](https://github.com/wudiqx106/UD-ToF-Dataset)　·　[Journal issue](https://pubmed.ncbi.nlm.nih.gov/36155477/)　·　Fig. 5, Tables 4–5
+**Equal depths can come from measurements with very different reliability.** In indirect time-of-flight imaging, return amplitude affects the sensitivity of phase to measurement noise. Converting the measurement to depth alone discards that information.
 
-I first thought of under-display restoration as mapping one depth image to another. Then I pictured two pixels with identical depths. One has a strong return, the other barely rises above the noise. Would I trust them equally? Keeping only depth would discard that evidence about signal strength.
+#### What raw measurements retain
 
-#### A small phase error or a whole cycle?
+Let $I$ and $Q$ denote the in-phase and quadrature components, $A$ the amplitude and $\phi$ the phase. For nonzero amplitude and a small perturbation away from a phase discontinuity, the first-order expansion is
 
-In Fig. 5, the two frequencies do different jobs. A complex-valued network restores the 100 MHz measurements. The 20 MHz measurements help determine how many phase cycles have elapsed. After unwrapping, a multi-scale network refines the initial depth.
+```math
+\begin{aligned}
+I+iQ&=A e^{i\phi},\qquad A^2=I^2+Q^2,\\
+\delta\phi&\approx\frac{I\,\delta Q-Q\,\delta I}{A^2}.
+\end{aligned}
+```
 
-In an ideal single-frequency model, one phase cycle corresponds to a one-way distance of c / (2f), where c is the speed of light and f is the modulation frequency. At 100 MHz that is about **1.5 meters**. Two points separated by that distance along a viewing ray can have the same wrapped phase. A small phase perturbation and an incorrect cycle count both contribute to depth error, but they call for different corrections.
+If the two noise components are independent with equal standard deviation $\sigma$, the phase error has an approximate standard deviation of $\sigma/A$. In this small-noise regime, halving the return amplitude roughly doubles the phase uncertainty. Complex-domain restoration can use this amplitude cue before conversion to depth.
 
-I now check what information the unwrapping step uses. A method that selects the cycle using reference depth has access to extra information compared with one that uses a low-frequency measurement. I would report the two settings separately even if both use millimeters.
+#### Why the two frequencies serve different purposes
 
-#### Which training procedure produced 17.29 mm?
+Let $c$ be the speed of light, $f$ the modulation frequency and $k$ the integer cycle count selected during unwrapping. The ideal single-path model gives the range along the viewing ray and its error as
 
-When I saw 17.29 mm, I wanted to know what data the model had seen. Table 5 compares training strategies on the same RUD-ToF test set. Errors are in millimeters.
+```math
+\begin{aligned}
+d&=\frac{c}{4\pi f}(\phi+2\pi k),\\
+\Delta d&=\frac{c}{4\pi f}\Delta\phi+\frac{c}{2f}\Delta k.
+\end{aligned}
+```
+
+At 100 MHz, a 0.01 radian phase error translates to about **2.39 mm**. A one-cycle error produces a shift of about **1.5 m**. The same depth metric includes both effects despite their very different scales.
+
+UD-ToFnet restores the 100 MHz measurements with a complex-valued network, uses the 20 MHz measurements to help select the cycle count, then refines depth at multiple scales. Selecting cycles with reference depth removes part of the unwrapping problem. Such evaluations should be reported separately from those that use sensor measurements alone.
+
+#### Separating pretraining from the training schedule
+
+All four configurations use the real RUD-ToF test set. Synthetic pretraining uses SUD-ToF. Errors are in millimeters.
 
 | Training procedure | MAE | RMSE |
 | --- | ---: | ---: |
@@ -110,36 +146,52 @@ When I saw 17.29 mm, I wanted to know what data the model had seen. Table 5 comp
 | Synthetic initialization, end-to-end training | 17.99 | 32.75 |
 | Synthetic initialization, complex subnet first, then joint training | 17.29 | 31.11 |
 
-I start with the first two rows. Holding separate subnet training fixed, synthetic pretraining reduces MAE by **0.50 mm**. The 1.92 mm gap between the first and last rows also includes a change in training procedure. For a model that has seen no real training samples, I would look at the direct transfer experiment in Table 4.
+With separate subnet training held fixed, synthetic pretraining reduces MAE by **0.50 mm**. The 1.92 mm gap between the first and last rows also includes changes in training order and joint optimization. All four configurations use real training data, so these results cannot establish zero-shot transfer performance.
+
+The two middle rows tell a different story. End-to-end training lowers MAE by 0.72 mm while increasing RMSE by 0.63 mm. RMSE gives more weight to large errors. Error quantiles and the rate of cycle mistakes would help determine whether a small set of severe errors got worse.
 
 ## Reading guide
 
-### One boundary, three possible errors
+### Boundary displacement and transition width
 
-To read these papers together, I would follow a horizontal line crossing the edge of a desk, from the input through the initial estimate and each refinement step.
+A depth profile crossing a desk edge can shift sideways or broaden around a fixed center. Both effects can raise error near the boundary. An average over the region makes them difficult to separate.
 
-| What I see | What I would check first |
+**Proposed comparison**　Select profiles with a single depth step and stable surfaces on both sides. Fix the 10%, 50% and 90% thresholds using the reference foreground and background depths. For each iteration $t$, record the crossing positions along the same line. The 50% crossing defines the edge center.
+
+```math
+E_{\mathrm{shift}}(t)=|x_t-x_{\mathrm{ref}}|,\qquad W_t=|x_{90\%,t}-x_{10\%,t}|.
+```
+
+Here $x_t$ and $x_{\mathrm{ref}}$ denote the estimated and reference centers. Displacement and transition width are measured in pixels. Report the fraction of profiles with missing or multiple crossings separately to avoid selecting only easy boundaries.
+
+| Observation | Interpretation |
 | --- | --- |
-| A point on the desk jumps by about one phase cycle | Raw phase, amplitude and the selected cycle count |
-| The surface gets smoother but the edge moves into the background | Edge position, transition width and step height relative to the reference profile |
-| The first few steps correct the edge and later steps move it away again | Signed depth increments and the directions of the reaction and memory terms |
+| Displacement falls while transition width grows | Localization improves but the contour blurs |
+| Displacement stays fixed while width approaches the reference | Sharpness improves but the location bias remains |
+| Displacement falls and then rises | Later steps undo an earlier correction |
 
-I would hold initial depth, iteration count and evaluation masks fixed while comparing integer-order refinement, power-law memory and exponential memory. **Even if the final errors agree, I want to know when each method first found the edge and whether a later step undid a good correction.**
+Hold initial depth, spatial propagation, iteration count and evaluation masks fixed. Compare integer-order refinement, power-law memory and exponential memory using the trajectory of edge displacement, transition width and signed increments. This separates **an edge that never reached the correct location** from **one that was corrected and then displaced again**.
 
 <details>
-<summary>Titles and authors</summary>
+<summary>Papers and resources</summary>
 
 **IJCV 2026** · [Efficient Time-Fractional Diffusion Network for Under-Display ToF Imaging and Beyond](https://doi.org/10.1007/s11263-026-03074-w)
 
 Xin Qiao, Xing Wei, Matteo Poggi, Da-Yan Liu, He Kong, Chenyang Ge, Stefano Mattoccia, Nanning Zheng
 
+Section 4.3 and Tables 1–3 cover the recurrence and regional results.
+
 **ICCV 2025** · [Learnable Fractional Reaction-Diffusion Dynamics for Under-Display ToF Imaging and Beyond](https://openaccess.thecvf.com/content/ICCV2025/papers/Qiao_Learnable_Fractional_Reaction-Diffusion_Dynamics_for_Under-Display_ToF_Imaging_and_Beyond_ICCV_2025_paper.pdf)
 
 Xin Qiao, Matteo Poggi, Xing Wei, Pengchao Deng, Yanhui Zhou, Stefano Mattoccia
 
+[Code](https://github.com/wudiqx106/LFRD2) · [Preprint](https://arxiv.org/abs/2511.01704) · Section 3.2 and Tables 5–6 cover the update and ablations.
+
 **TPAMI 2023** · [Depth Restoration in Under-Display Time-of-Flight Imaging](https://doi.org/10.1109/TPAMI.2022.3209905)
 
 Xin Qiao, Chenyang Ge, Pengchao Deng, Hao Wei, Matteo Poggi, Stefano Mattoccia
+
+[Data and loading scripts](https://github.com/wudiqx106/UD-ToF-Dataset) · [Journal issue](https://pubmed.ncbi.nlm.nih.gov/36155477/) · Figure 5 and Tables 4–5 cover dual-frequency processing and training strategies.
 
 </details>
 
