@@ -1,6 +1,6 @@
 # 论文研读
 
-**简体中文**　·　[English](NOTES.en.md)　　|　　[传感器索引](README.md)　·　[数据集](#数据集)　·　[参考文献](references.bib)
+[English](NOTES.en.md)　·　**简体中文**　　|　　[传感器索引](README.zh-CN.md)　·　[数据集](#数据集)　·　[参考文献](references.bib)
 
 ## 年度索引
 
