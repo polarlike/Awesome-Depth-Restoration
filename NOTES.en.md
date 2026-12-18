@@ -4,21 +4,21 @@
 
 ## Year Index
 
-[2026 · LFRD²†](#2026)　　[2025 · LFRD²](#2025)　　[2023 · UD-ToFnet](#2023)
+[IJCV 2026 · LFRD²†](#2026)　　[ICCV 2025 · LFRD²](#2025)　　[TPAMI 2023 · UD-ToFnet](#2023)
 
 ## 2026
 
 **LFRD²† · Exponential memory and one-step recurrence**　[IJCV](https://doi.org/10.1007/s11263-026-03074-w)
 
-The ICCV model uses a power-law kernel to weight past depth corrections. As refinement proceeds, the weight of each correction decays at a rate that depends on its age. Computing the history term directly therefore requires revisiting all earlier increments at every step.
+LFRD² (ICCV 2025) weights past depth increments with a power-law kernel. Each weight decays at a rate that depends on how many iterations have elapsed since the correction. Computing the history term directly requires revisiting all previous increments at every step.
 
-The journal extension introduces the Caputo–Fabrizio derivative with an exponential kernel. The network predicts a fractional order $\alpha$ for each pixel and holds it fixed across iterations. All previous increments at that pixel then decay by the same factor $r$ at each step. For depth $u_t$ at iteration $t$ and a unit step size, the memory state $m_t$ follows this recurrence.
+LFRD²† (IJCV 2026) uses the exponential kernel of the Caputo–Fabrizio derivative. The network predicts a fractional order $\alpha$ for each pixel and holds it fixed across iterations. At a given pixel, the weights of all past increments therefore decay by the same factor $r$ at each step. For depth $u_t$ at iteration $t$ and a unit step size, the memory state $m_t$ follows this recurrence.
 
 ```math
 m_t=r\,m_{t-1}+\frac{1-r}{\alpha}(u_t-u_{t-1}),\qquad r=e^{-\alpha/(1-\alpha)},\quad m_0=0.
 ```
 
-**A single memory map summarizes the full history.** Expanding the recurrence gives relative weights of $1, r, r^2$ for the three most recent increments. Older contributions can be stored together, and the exponential kernel gives less weight to the distant past than the power-law kernel. At fixed resolution, computing the history term over $T$ iterations takes $O(T)$ work instead of $O(T^2)$, with constant storage for the memory state.
+**One memory map captures the weighted history.** The three most recent increments have relative weights $1, r, r^2$. Since all past weights decay by the same factor, the model can rescale the accumulated history once and add the latest correction. At fixed resolution, this reduces the cost of computing the history term over $T$ iterations from $O(T^2)$ to $O(T)$ and keeps storage for the history constant.
 
 ## 2025
 
@@ -32,7 +32,7 @@ Time here counts refinement steps on a single depth map. A Caputo derivative inc
 w_k=(k+1)^{1-\alpha}-k^{1-\alpha},\qquad k=0,1,\ldots,\quad 0<\alpha<1.
 ```
 
-**Identical depth estimates can have different histories.** Consider two pixels with the same initial depth. One increases and then decreases by the same amount. The other stays fixed. The two corrections at the first pixel have opposite signs, but the more recent one carries greater weight, so they do not cancel. The next update can therefore differ even when the current depths and neighborhoods match.
+**Pixels with the same depth can receive different updates.** Consider two pixels with the same initial depth. The depth at one pixel increases and then decreases by the same amount, while the depth at the other stays fixed. The two corrections at the first pixel have opposite signs, but the more recent one carries greater weight, so they do not cancel. The history term retains this difference even after the two depth estimates coincide.
 
 ## 2023
 
