@@ -2,6 +2,8 @@
 
 **English**　·　[简体中文](README.zh-CN.md)　·　[BibTeX](references.bib)
 
+A curated list of papers on **depth restoration and denoising** from leading conferences and journals, organized by sensor type and year.
+
 [iToF](#indirect-time-of-flight)　·　[dToF](#direct-time-of-flight)　·　[Structured Light](#structured-light)　·　[Active Stereo](#active-stereo)　·　[LiDAR](#lidar)
 
 <details>
