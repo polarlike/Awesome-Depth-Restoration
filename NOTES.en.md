@@ -1,6 +1,6 @@
 # Reading Notes
 
-[简体中文](NOTES.md)　·　**English**　　|　　[Sensor Index](README.en.md)　·　[Datasets](#datasets)　·　[BibTeX](references.bib)
+**English**　·　[简体中文](NOTES.md)　　|　　[Sensor Index](README.md)　·　[Datasets](#datasets)　·　[BibTeX](references.bib)
 
 ## Year Index
 
