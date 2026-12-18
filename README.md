@@ -1,6 +1,6 @@
 # Depth Restoration and Denoising
 
-[简体中文](README.md)　·　**English**
+**English**　·　[简体中文](README.zh-CN.md)
 
 A collection of papers, code, datasets and reading notes on **depth restoration and denoising**, organized by sensor type and acquisition method.
 
