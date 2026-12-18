@@ -7,7 +7,7 @@
 [间接飞行时间](#间接飞行时间)　·　[直接飞行时间](#直接飞行时间)　·　[结构光](#结构光)　·　[主动双目](#主动双目)　·　[激光雷达](#激光雷达)
 
 <details>
-<summary>年度索引</summary>
+  <summary>年度索引</summary>
 
 - **2026**　[LFRD²†](https://doi.org/10.1007/s11263-026-03074-w) · [DEPTHOR++](https://doi.org/10.1109/TPAMI.2026.3759378) · [PriorDA](https://proceedings.iclr.cc/paper_files/paper/2026/hash/990a88cb9b87b9d8e9922d6a24aa41f7-Abstract-Conference.html) · [SIMPC](https://proceedings.mlr.press/v306/zhang26il.html)
 - **2025**　[LFRD²](https://openaccess.thecvf.com/content/ICCV2025/papers/Qiao_Learnable_Fractional_Reaction-Diffusion_Dynamics_for_Under-Display_ToF_Imaging_and_Beyond_ICCV_2025_paper.pdf) · [GIGA-ToF](https://openaccess.thecvf.com/content/ICCV2025/papers/Wang_Consistent_Time-of-Flight_Depth_Denoising_via_Graph-Informed_Geometric_Attention_ICCV_2025_paper.pdf) · [DEPTHOR](https://openaccess.thecvf.com/content/ICCV2025/papers/Xiang_DEPTHOR_Depth_Enhancement_from_a_Practical_Light-Weight_dToF_Sensor_and_ICCV_2025_paper.pdf) · [SVDC](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhu_SVDC_Consistent_Direct_Time-of-Flight_Video_Depth_Completion_with_Frequency_Selective_CVPR_2025_paper.pdf) · [U-CAN](https://papers.neurips.cc/paper_files/paper/2025/hash/8b3dcec3fab2e51203ded2f387867735-Abstract-Conference.html)
