@@ -1,12 +1,12 @@
 # Depth Restoration and Denoising
 
-[简体中文](README.md)　·　**English**　　|　　[Year Index](NOTES.en.md#year-index)　·　[Reading Notes](NOTES.en.md)　·　[Datasets](NOTES.en.md#datasets)　·　[BibTeX](references.bib)
+[简体中文](README.md)　·　**English**
 
-Depth restoration estimates scene geometry from noisy, biased or incomplete measurements. How these errors affect depth depends on the sensing principle. In single-frequency indirect time-of-flight imaging, a one-cycle phase unwrapping error shifts the estimated range by one full ambiguity interval. In rectified stereo, doubling the range quadruples the first-order depth error for a fixed disparity perturbation.
+A collection of papers, code, datasets and reading notes on **depth restoration and denoising**, organized by sensor type and acquisition method.
 
-This index focuses on **raw measurement restoration, depth map refinement and point cloud denoising** at leading computer vision and computational imaging venues. The reading notes outline each method’s core idea and key equation, and group the datasets by task.
+## Contents
 
-## Sensor Index
+[Year Index](NOTES.en.md#year-index)　·　[Reading Notes](NOTES.en.md)　·　[Datasets](NOTES.en.md#datasets)　·　[BibTeX](references.bib)
 
 - [Indirect Time of Flight](#indirect-time-of-flight) (iToF)
   - [Under-Display Depth Restoration](#under-display-depth-restoration)
@@ -19,7 +19,7 @@ This index focuses on **raw measurement restoration, depth map refinement and po
 
 ### Under-Display Depth Restoration
 
-A display panel attenuates the return signal and can introduce multipath interference. UD-ToFnet corrects complex-valued measurements before phase unwrapping and refines depth afterwards. The two LFRD² models investigate how past updates influence iterative depth refinement.
+Under-display ToF cameras receive light through a display panel that attenuates the signal and can introduce multipath interference. Restoration methods target the raw measurements, the estimated depth map, or both.
 
 **Efficient Time-Fractional Diffusion Network for Under-Display ToF Imaging and Beyond**  
 *Xin Qiao, Xing Wei, Matteo Poggi, Da-Yan Liu, He Kong, Chenyang Ge, Stefano Mattoccia, Nanning Zheng*  
@@ -29,7 +29,7 @@ An exponential memory kernel accumulates depth increments recursively, reducing 
 **Learnable Fractional Reaction-Diffusion Dynamics for Under-Display ToF Imaging and Beyond**  
 *Xin Qiao, Matteo Poggi, Xing Wei, Pengchao Deng, Yanhui Zhou, Stefano Mattoccia*  
 **ICCV 2025**　·　LFRD²　[[Paper](https://openaccess.thecvf.com/content/ICCV2025/papers/Qiao_Learnable_Fractional_Reaction-Diffusion_Dynamics_for_Under-Display_ToF_Imaging_and_Beyond_ICCV_2025_paper.pdf)] [[Code](https://github.com/wudiqx106/LFRD2)] [[Notes](NOTES.en.md#2025)]  
-A time-fractional derivative weights past depth increments during refinement with learned spatial diffusion and a reaction term.
+A power-law kernel weights past depth increments during iterative refinement with learned spatial diffusion and a reaction term.
 
 **Depth Restoration in Under-Display Time-of-Flight Imaging**  
 *Xin Qiao, Chenyang Ge, Pengchao Deng, Hao Wei, Matteo Poggi, Stefano Mattoccia*  
@@ -41,6 +41,6 @@ A complex-valued network denoises and deblurs raw measurements before dual-frequ
 <details>
 <summary>Inclusion Criteria</summary>
 
-Papers are grouped by their primary sensing modality and listed in reverse chronological order. Dates follow the conference year or journal issue. Journal extensions receive a separate entry when they introduce a substantive methodological change. Resource links point to the paper and verified author releases.
+The collection focuses on papers from leading computer vision and computational imaging conferences and journals. Topics include raw measurement restoration, depth map refinement and point cloud denoising. Within each category, papers are listed in reverse chronological order by conference year or journal issue year. Follow-up papers are listed separately when they introduce a new method.
 
 </details>
